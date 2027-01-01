@@ -1,7 +1,7 @@
 {
   "domain": "spiza",
   "name": "U šta si gleda?!",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "documentation": "https://github.com/picotouch/spiza",
   "issue_tracker": "https://github.com/picotouch/spiza/issues",
   "codeowners": ["@picotouch"],

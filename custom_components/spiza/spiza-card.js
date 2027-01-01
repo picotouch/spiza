@@ -16,6 +16,9 @@ const stampNow = () => {
   const d = new Date(), p = (n) => String(n).padStart(2, "0");
   return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}. ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
+const EN = {"Traži artikl":"Search item","Lista":"List","Nova lista":"New list","Uredi liste":"Edit lists","Lokacija":"Location","Uredi":"Edit","Završi uređivanje":"Finish editing","U košarici":"In basket","Količina":"Quantity","Jedinica":"Unit","Odaberi":"Select","Gore":"Up","Dolje":"Down","Ukloni":"Remove","Naziv artikla":"Item name","Prodavaonica":"Store","Obriši":"Delete","Naziv prodavaonice (npr. Lidl)":"Store name (e.g. Lidl)","Putanja":"Route","Naziv lokacije (npr. Sirobuja)":"Location name (e.g. Sirobuja)","Izbaci iz putanje":"Remove from route","Naziv liste (npr. Kupi sutra)":"List name (e.g. Buy tomorrow)","Naziv":"Name","Novi naziv":"New name","Spremi":"Save","Odustani":"Cancel","Preimenuj":"Rename","Još nema ničega — prvo dodaj prodavaonicu.":"Nothing here yet — add a store first.","Dodaj prodavaonicu":"Add store","Još nema nijedne liste.":"No lists yet.","— redoslijed dodavanja —":"— order added —","Nema prodavaonica — dodaj ih u tabu „Prodavaonice“.":"No stores — add them in the “Stores” tab.","Dodaj artikl":"Add item","Dodaj lokaciju":"Add location","Zatvori":"Close","Način slanja":"Send via","Obavijest (mob. aplikacija + HA)":"Notification (mobile app + HA)","Samo nekupljeno":"Only not bought","Pregled poruke":"Message preview","U prodavaonicu":"To store","Dodaj datum i vrijeme":"Add date and time","Očisti kupljene":"Clear bought","Nema druge prodavaonice — dodaš je u tabu „Prodavaonice“.":"No other store — add one in the “Stores” tab.","Putanja je prazna.":"The route is empty.","Redoslijed određuje putanja (odabrana lokacija).":"Order follows the route (selected location).","Redoslijed = kretanje od ulaza do blagajne. Klik na „+“ dodaje artikl na kraj putanje.":"Order = walk from entrance to checkout. “+” adds an item to the end of the route.","Lokacije definiraju putanju kretanja kroz trgovinu.":"Locations define the route through the shop.","Dodaj prvu prodavaonicu — npr. Lidl, Interspar, Tommy…":"Add your first store — e.g. Lidl, Interspar, Tommy…","Nema lista.":"No lists.","Nema osoba za prikaz.":"No people to show.","Dohvaćam osobe…":"Loading people…","(prazno)":"(empty)","Još nema artikala.":"No items yet.","Lista je prazna. Dodaj artikle ispod.":"The list is empty. Add items below.","Bez prodavaonice":"No store","Kopiraj označene":"Copy selected","Kopiraj označene artikle":"Copy selected items","Pošalji listu":"Send list","Kopiraj u drugu prodavaonicu…":"Copy to another store…","putanja":"route","artikala":"items","lokacija":"location(s)","aktivna":"active","Stvori":"Create","Kopiraj":"Copy","Uredi artikl":"Edit item","Uredi prodavaonicu":"Edit store","Uredi lokaciju":"Edit location","Potvrdi":"Confirm","E-pošta":"E-mail","smtp nije konfiguriran":"smtp not configured","Šaljem…":"Sending…","Pošalji":"Send","nema mobitel":"no phone","Obrisati artikl?":"Delete item?","„{name}“ se briše iz kataloga, svih lista i putanja.":"“{name}” is removed from the catalogue, all lists and routes.","Obrisati prodavaonicu?":"Delete store?","Brišu se lokacije i putanje „{name}“. Artikli ostaju u katalogu, a zapisi te prodavaonice uklanjaju se iz lista.":"Locations and routes of “{name}” are deleted. Items stay in the catalogue; this store's entries are removed from lists.","Obrisati lokaciju?":"Delete location?","Lokacija „{name}“ i njezina putanja brišu se. Artikli ostaju u prodavaonici.":"Location “{name}” and its route are deleted. Items stay in the store.","Obrisati listu?":"Delete list?","Lista „{name}“ i svi njezini artikli bit će trajno obrisani.":"List “{name}” and all its items will be permanently deleted.","Očistiti kupljene?":"Clear bought items?","Označeni artikli ({n}) uklanjaju se s liste „{name}“.":"Checked items ({n}) are removed from “{name}”.","Očisti":"Clear","Spremanje nije uspjelo, pokušaj ponovno.":"Saving failed, try again.","trajna obavijest":"persistent notification","Poslano":"Sent","Slanje nije uspjelo":"Sending failed","Kupovina":"Shopping","Primaoci":"Recipients","kom":"pcs","pak":"pack","kg":"kg","dag":"dag","g":"g","l":"l","dl":"dl","ml":"ml","vezica":"bunch","Liste za kupnju":"Shopping lists","Svi artikli":"All items","Prodavaonice":"Stores","Postavke":"Settings","Dodaj iz":"Add from","Prikaži":"Show","Vidljivi primaoci":"Visible recipients","Jezik sučelja":"Interface language","Uvezi jezik (JSON)":"Import language (JSON)","Preuzmi predložak":"Download template","Uvoz artikala":"Import items","Jedan artikl po retku":"One item per line","Učitaj .txt ili .csv":"Load .txt or .csv","U prodavaonice":"Into stores","Ništa nije označeno: artikli idu u „Bez prodavaonice“.":"Nothing selected: items go to “No store”.","Uvezi":"Import","Uvezeno artikala: {n}":"Items imported: {n}","Neispravna JSON datoteka.":"Invalid JSON file.","Dodijeli prodavaonicama":"Assign to stores"};
+let LANG = {};
+const T = (k, vars = {}) => (Object.hasOwn(LANG, k) ? LANG[k] : k).replace(/\{(\w+)\}/g, (m, v) => vars[v] ?? m);
 const byName = (a, b) => a.name.localeCompare(b.name, "hr");
 const icon = (name) => `<ha-icon icon="mdi:${name}"></ha-icon>`;
 
@@ -24,6 +27,13 @@ ha-card{display:block;max-width:760px;margin:0 auto;padding:16px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .grow{flex:1;min-width:140px}
 p{color:var(--secondary-text-color)}
+[hidden]{display:none!important}
+.group h3 .name{background:none;border:0;padding:0;font-weight:600;text-align:left;margin-right:10px}
+.group h3 input{vertical-align:middle}
+.tabs button{padding:0 6px}
+.opt{display:flex;align-items:center;gap:10px;padding:6px 0;flex-wrap:wrap}
+textarea{width:100%;box-sizing:border-box;font:inherit;border-radius:12px;padding:8px 12px;border:1px solid var(--divider-color);
+ background:var(--secondary-background-color);color:var(--primary-text-color)}
 .meta{color:var(--secondary-text-color);font-size:.9em;margin:4px 0 8px}
 .store{margin-bottom:16px}
 
@@ -101,6 +111,7 @@ class SpizaCard extends HTMLElement {
     this.pathLoc = null;      // "store:loc" otvoren uređivač putanje
     this.users = null;        // HA korisnici (za slanje)
     this.usersAt = 0;
+    this.impStores = new Set();
     this.emailAvailable = false;
     this.flash = null;
 
@@ -156,7 +167,7 @@ class SpizaCard extends HTMLElement {
           if (err.code !== "conflict") break;
         }
       }
-      this.doFlash("Spremanje nije uspjelo, pokušaj ponovno.");
+      this.doFlash(T("Spremanje nije uspjelo, pokušaj ponovno."));
       this.render();
     });
   }
@@ -206,6 +217,11 @@ class SpizaCard extends HTMLElement {
 
   onChange(e) {
     const t = e.target;
+    if (t.dataset.fold) { this.fold(t.dataset.fold); return; }
+    if (t.dataset.file) { this.readFile(t); return; }
+    if (t.dataset.imp) { t.checked ? this.impStores.add(t.dataset.imp) : this.impStores.delete(t.dataset.imp); return; }
+    if (t.dataset.assign) { t.checked ? this.modal.sel.add(t.dataset.assign) : this.modal.sel.delete(t.dataset.assign); return; }
+    if (t.dataset.a === "lang") { localStorage.setItem("spiza-lang", t.value); this.render(); return; }
     if (t.dataset.a === "load") {
       this.listId = t.value;
       this.editStore = null;
@@ -233,7 +249,7 @@ class SpizaCard extends HTMLElement {
       t.checked ? hidden.delete(t.dataset.show) : hidden.add(t.dataset.show);
       this.data.hidden = [...hidden];
       this._hass.callWS({ type: "spiza/set_hidden", hidden: this.data.hidden })
-        .catch((err) => alert(`Spremanje nije uspjelo: ${err.message}`));
+        .catch((err) => alert(`${T("Spremanje nije uspjelo, pokušaj ponovno.")} ${err.message}`));
       this.render();
       return;
     }
@@ -278,7 +294,23 @@ class SpizaCard extends HTMLElement {
     const d = this.data;
     const l = this.list;
 
-    if (a === "tab") { this.tab = id; this.editStore = null; this.render(); }
+    if (a === "tab") { this.tab = id; this.editStore = null; if (id === "settings") this.loadUsers(); this.render(); }
+    if (a === "fold") this.fold(id);
+    if (a === "import") this.importItems();
+    if (a === "template") {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(EN, null, 2)], { type: "application/json" }));
+      link.download = "Deutsch.json";
+      link.click();
+    }
+    if (a === "assign") this.openModal({ type: "assign", id, sel: new Set() });
+    if (a === "saveAssign") {
+      const m = this.modal;
+      this.change((dd) => {
+        for (const st of dd.stores) if (m.sel.has(st.id) && !st.items.includes(m.id)) st.items.push(m.id);
+      });
+      this.closeModal();
+    }
     if (a === "emptyStores") { this.tab = "stores"; this.render(); }
 
     // ---------- tab "Svi artikli" ----------
@@ -318,9 +350,9 @@ class SpizaCard extends HTMLElement {
     if (a === "delItem") {
       const it = this.itemById(id);
       this.openModal({
-        type: "confirm", title: "Obrisati artikl?",
-        text: `„${it.name}“ se briše iz kataloga, svih lista i putanja.`,
-        ok: "Obriši",
+        type: "confirm", title: T("Obrisati artikl?"),
+        text: T("„{name}“ se briše iz kataloga, svih lista i putanja.", { name: it.name }),
+        ok: T("Obriši"),
         run: () => this.change((dd) => {
           dd.items = dd.items.filter((i) => i.id !== id);
           for (const st of dd.stores) st.items = st.items.filter((x) => x !== id);
@@ -361,10 +393,9 @@ class SpizaCard extends HTMLElement {
     if (a === "delStore") {
       const st = d.stores.find((s) => s.id === id);
       this.openModal({
-        type: "confirm", title: "Obrisati prodavaonicu?",
-        text: `Brišu se lokacije i putanje „${st.name}“. Artikli ostaju u katalogu, ` +
-              "a zapisi te prodavaonice uklanjaju se iz lista.",
-        ok: "Obriši",
+        type: "confirm", title: T("Obrisati prodavaonicu?"),
+        text: T("Brišu se lokacije i putanje „{name}“. Artikli ostaju u katalogu, a zapisi te prodavaonice uklanjaju se iz lista.", { name: st.name }),
+        ok: T("Obriši"),
         run: () => this.change((dd) => {
           dd.stores = dd.stores.filter((s) => s.id !== id);
           for (const li of dd.lists) {
@@ -407,9 +438,9 @@ class SpizaCard extends HTMLElement {
       const [storeId, locId] = id.split(":");
       const loc = d.stores.find((s) => s.id === storeId)?.locations.find((x) => x.id === locId);
       this.openModal({
-        type: "confirm", title: "Obrisati lokaciju?",
-        text: `Lokacija „${loc.name}“ i njezina putanja brišu se. Artikli ostaju u prodavaonici.`,
-        ok: "Obriši",
+        type: "confirm", title: T("Obrisati lokaciju?"),
+        text: T("Lokacija „{name}“ i njezina putanja brišu se. Artikli ostaju u prodavaonici.", { name: loc.name }),
+        ok: T("Obriši"),
         run: () => this.change((dd) => {
           const st = dd.stores.find((s) => s.id === storeId);
           if (!st) return;
@@ -493,9 +524,9 @@ class SpizaCard extends HTMLElement {
     if (a === "delList") {
       const li = d.lists.find((x) => x.id === id);
       this.openModal({
-        type: "confirm", title: "Obrisati listu?",
-        text: `Lista „${li.name}“ i svi njezini artikli bit će trajno obrisani.`,
-        ok: "Obriši",
+        type: "confirm", title: T("Obrisati listu?"),
+        text: T("Lista „{name}“ i svi njezini artikli bit će trajno obrisani.", { name: li.name }),
+        ok: T("Obriši"),
         run: () => this.change((dd) => {
           dd.lists = dd.lists.filter((x) => x.id !== id);
         }),
@@ -561,9 +592,9 @@ class SpizaCard extends HTMLElement {
       const n = l.items.filter((x) => x.done).length;
       if (!n) return;
       this.openModal({
-        type: "confirm", title: "Očistiti kupljene?",
-        text: `Označeni artikli (${n}) uklanjaju se s liste „${l.name}“.`,
-        ok: "Očisti",
+        type: "confirm", title: T("Očistiti kupljene?"),
+        text: T("Označeni artikli ({n}) uklanjaju se s liste „{name}“.", { n, name: l.name }),
+        ok: T("Očisti"),
         run: () => this.changeList((li) => { li.items = li.items.filter((x) => !x.done); }),
       });
     }
@@ -571,8 +602,6 @@ class SpizaCard extends HTMLElement {
     // ---------- slanje ----------
     if (a === "send") { this.openSend(); }
     if (a === "sendGo") { this.doSend(); }
-
-    if (a === "people") { this.modal.people = !this.modal.people; this.render(); }
 
     // ---------- dijalozi ----------
     if (a === "close") { this.closeModal(); }
@@ -583,11 +612,100 @@ class SpizaCard extends HTMLElement {
     }
   }
 
+  get closed() { return new Set(Object.keys(load("spiza-closed"))); }
+  fold(key) {
+    const c = load("spiza-closed");
+    c[key] ? delete c[key] : (c[key] = 1);
+    localStorage.setItem("spiza-closed", JSON.stringify(c));
+    this.render();
+  }
+
+  // Zaglavlje prodavaonice: klik na ime otvara/zatvara.
+  title(key, text, count, box) {
+    const shut = this.closed.has(key);
+    return `<h3><button class="name" data-a="fold" data-id="${key}" aria-expanded="${!shut}">${esc(text)}${shut ? ` (${count})` : ""}</button>${
+      box ? `<input type="checkbox" data-fold="${key}" ${shut ? "" : "checked"} aria-label="${T("Prikaži")}">` : ""}</h3>`;
+  }
+
+  loadUsers() {
+    this._hass.callWS({ type: "spiza/users" }).then((r) => {
+      this.users = r.people || [];
+      this.emailAvailable = !!r.email;
+      this.usersAt = Date.now();
+      this.render();
+    }).catch(() => { this.users = []; this.render(); });
+  }
+
+  settingsView() {
+    const d = this.data;
+    const hidden = new Set(d.hidden || []);
+    const check = (attr, on, text) => `<label class="opt"><input type="checkbox" ${attr} ${on ? "checked" : ""}><span>${esc(text)}</span></label>`;
+    const people = !this.users ? `<p class="meta">${T("Dohvaćam osobe…")}</p>`
+      : this.users.map((u) => check(`data-show="${u.id}"`, !hidden.has(u.id), u.name)).join("");
+    const lang = localStorage.getItem("spiza-lang") || "hr";
+    const langs = [["hr", "Hrvatski"], ["en", "English"], ...Object.keys(d.langs || {}).map((x) => [x, x])]
+      .map(([v, n]) => `<option value="${esc(v)}" ${v === lang ? "selected" : ""}>${esc(n)}</option>`).join("");
+    return `<div class="lbl">${T("Vidljivi primaoci")}</div>${people}
+      <div class="lbl">${T("Jezik sučelja")}</div>
+      <div class="row"><select class="grow" data-a="lang" aria-label="${T("Jezik sučelja")}">${langs}</select>
+        <button data-a="template">${T("Preuzmi predložak")}</button></div>
+      <label class="opt">${T("Uvezi jezik (JSON)")} <input type="file" data-file="lang" accept=".json"></label>
+      <div class="lbl">${T("Uvoz artikala")}</div>
+      <textarea data-d="imp" rows="5" placeholder="${T("Jedan artikl po retku")}">${esc(this.draft.imp || "")}</textarea>
+      <label class="opt">${T("Učitaj .txt ili .csv")} <input type="file" data-file="items" accept=".txt,.csv"></label>
+      <div class="lbl">${T("U prodavaonice")}</div>
+      ${d.stores.map((x) => check(`data-imp="${x.id}"`, this.impStores.has(x.id), x.name)).join("")}
+      <p class="meta">${T("Ništa nije označeno: artikli idu u „Bez prodavaonice“.")}</p>
+      <button class="primary" data-a="import">${T("Uvezi")}</button>
+      ${this.flash ? `<div class="flash">${esc(this.flash)}</div>` : ""}`;
+  }
+
+  importItems() {
+    const names = (this.draft.imp || "").split(/\r?\n/)
+      .map((x) => x.trim().replace(/;+$/, "").replace(/^"(.*)"$/, "$1").trim()).filter(Boolean);
+    const unique = [...new Map(names.map((n) => [n.toLowerCase(), n])).values()];
+    if (!unique.length) return;
+    const stores = [...this.impStores];
+    this.draft.imp = "";
+    this.change((dd) => {
+      for (const name of unique) {
+        let it = dd.items.find((i) => i.name.toLowerCase() === name.toLowerCase());
+        if (!it) { it = { id: uid(), name, usage: 0 }; dd.items.push(it); }
+        for (const st of dd.stores) {
+          if (stores.includes(st.id) && !st.items.includes(it.id)) st.items.push(it.id);
+        }
+      }
+    });
+    this.doFlash(T("Uvezeno artikala: {n}", { n: unique.length }));
+  }
+
+  async readFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const text = (await file.text()).replace(/^\uFEFF/, "");
+    if (input.dataset.file === "items") {
+      this.draft.imp = text;
+      this.render();
+      return;
+    }
+    const name = file.name.replace(/\.json$/i, "");
+    try {
+      const strings = Object.fromEntries(Object.entries(JSON.parse(text)).filter(([, v]) => typeof v === "string"));
+      if (!Object.keys(strings).length) throw new Error();
+      await this._hass.callWS({ type: "spiza/set_lang", name, strings });
+      localStorage.setItem("spiza-lang", name);
+      this.render();
+    } catch {
+      this.doFlash(T("Neispravna JSON datoteka."));
+    }
+  }
+
   filter() {
     const q = (this.draft.search || "").toLowerCase();
     this.shadowRoot.querySelectorAll("[data-n]").forEach((b) => {
       b.hidden = q && !b.dataset.n.includes(q);
     });
+    this.shadowRoot.querySelectorAll("[data-shut]").forEach((x) => { x.hidden = !q; });
   }
 
   openModal(m) {
@@ -640,15 +758,15 @@ class SpizaCard extends HTMLElement {
       const entries = this.sortedEntries(list, store);
       if (!entries.length) continue;
       const locName = store.locations.find((x) => x.id === list.loc?.[store.id])?.name;
-      lines.push(`${store.name}${locName ? ` — lokacija ${locName}` : ""}`);
+      lines.push(`${store.name}${locName ? ` — ${T("lokacija")} ${locName}` : ""}`);
       for (const e of entries) {
         if (e.done && onlyOpen) continue;
         const name = this.itemById(e.item)?.name || "?";
-        const q = e.qty > 0 ? `${e.qty} ${e.unit}` : "";
+        const q = e.qty > 0 ? `${e.qty} ${T(e.unit)}` : "";
         lines.push(`  ${e.done && !onlyOpen ? "✓ " : ""}${q ? `${q} ` : ""}${name}`);
       }
     }
-    return { title: `Kupovina — ${list.name}`, message: lines.join("\n") };
+    return { title: `${T("Kupovina")} — ${list.name}`, message: lines.join("\n") };
   }
 
   doSend() {
@@ -664,20 +782,20 @@ class SpizaCard extends HTMLElement {
     const { title, message } = this.composeMessage(l, m.onlyOpen);
     m.sending = true;
     this.render();
-    this._hass.callWS({ type: "spiza/send", title, message, recipients, channels })
+    this._hass.callWS({ type: "spiza/send", title, message, recipients, channels, sent_label: T("Poslano") })
       .then((r) => {
         const parts = [];
         if (r.push) parts.push(`${r.push} push`);
-        if (r.email) parts.push(`${r.email} e-pošta`);
-        if (r.persistent) parts.push("trajna obavijest");
-        let text = `Poslano ✓ ${parts.join(" · ")}`;
+        if (r.email) parts.push(`${r.email} ${T("E-pošta")}`);
+        if (r.persistent) parts.push(T("trajna obavijest"));
+        let text = `${T("Poslano")} ✓ ${parts.join(" · ")}`;
         if (r.errors?.length) text += ` — ${r.errors.join("; ")}`;
         this.closeModal();
         this.doFlash(text);
       })
       .catch((err) => {
         this.closeModal();
-        this.doFlash(`Slanje nije uspjelo: ${err.message || err}`);
+        this.doFlash(`${T("Slanje nije uspjelo")}: ${err.message || err}`);
       });
   }
 
@@ -689,22 +807,22 @@ class SpizaCard extends HTMLElement {
     const d = this.data;
     if (!d.stores.length) {
       return `<div class="empty">${icon("cart-outline")}
-        <div>Još nema ničega — prvo dodaj prodavaonicu.</div>
-        <button class="primary" data-a="emptyStores">Dodaj prodavaonicu</button></div>`;
+        <div>${T("Još nema ničega — prvo dodaj prodavaonicu.")}</div>
+        <button class="primary" data-a="emptyStores">${T("Dodaj prodavaonicu")}</button></div>`;
     }
     const l = this.list;
     if (!l) {
       return `<div class="empty">${icon("cart-outline")}
-        <div>Još nema nijedne liste.</div>
-        <button class="primary" data-a="newList">Nova lista</button></div>`;
+        <div>${T("Još nema nijedne liste.")}</div>
+        <button class="primary" data-a="newList">${T("Nova lista")}</button></div>`;
     }
 
     const options = d.lists.map((x) =>
       `<option value="${x.id}" ${x.id === l.id ? "selected" : ""}>${esc(x.name)}</option>`).join("");
     const header = `<div class="row">
-      <select class="grow" data-a="load" aria-label="Lista">${options}</select>
-      <button class="iconbtn ghost" data-a="newList" aria-label="Nova lista">${icon("plus")}</button>
-      <button class="iconbtn ghost" data-a="manage" aria-label="Uredi liste">${icon("dots-horizontal")}</button>
+      <select class="grow" data-a="load" aria-label="${T("Lista")}">${options}</select>
+      <button class="iconbtn ghost" data-a="newList" aria-label="${T("Nova lista")}">${icon("plus")}</button>
+      <button class="iconbtn ghost" data-a="manage" aria-label="${T("Uredi liste")}">${icon("dots-horizontal")}</button>
     </div>`;
 
     const groups = d.stores.map((store) => {
@@ -712,40 +830,41 @@ class SpizaCard extends HTMLElement {
       if (!entries.length) return "";
       const locId = l.loc?.[store.id];
       const editing = this.editStore === store.id;
-      const locSel = store.locations.length ? `<select data-a="locSel" data-store="${store.id}" aria-label="Lokacija">
-          <option value="">— redoslijed dodavanja —</option>
+      const locSel = store.locations.length ? `<select data-a="locSel" data-store="${store.id}" aria-label="${T("Lokacija")}">
+          <option value="">${T("— redoslijed dodavanja —")}</option>
           ${store.locations.map((x) =>
             `<option value="${x.id}" ${x.id === locId ? "selected" : ""}>${esc(x.name)}</option>`).join("")}
         </select>` : "";
       const head = `<div class="group" style="--c:${store.color || "#888"}">
-        ${icon("storefront")}<h3>${esc(store.name)}</h3>${locSel}
+        ${icon("storefront")}${this.title("lists:" + store.id, store.name, entries.length, true)}${locSel}
         <button class="iconbtn ghost" data-a="editGroup" data-id="${store.id}"
-          aria-label="${editing ? "Završi uređivanje" : "Uredi"}">${icon(editing ? "check" : "pencil")}</button>
+          aria-label="${editing ? T("Završi uređivanje") : T("Uredi")}">${icon(editing ? "check" : "pencil")}</button>
       </div>`;
       const rows = editing ? this.editRows(l, store) : entries.map((e) => this.entryRow(e)).join("");
-      return head + (rows || "<p>(prazno)</p>") + (editing ? this.editBar(l, store) : "");
+      if (this.closed.has("lists:" + store.id)) return head;
+      return head + (rows || `<p>${T("(prazno)")}</p>`) + (editing ? this.editBar(l, store) : "");
     }).join("");
 
     const search = `<div class="row" style="margin-top:20px">
-      <input class="grow" data-d="search" placeholder="Traži artikl" value="${esc(this.draft.search)}"></div>`;
+      <input class="grow" data-d="search" placeholder="${T("Traži artikl")}" value="${esc(this.draft.search)}"></div>`;
 
     const done = l.items.filter((x) => x.done).length;
     const footer = `<div class="footer">
-      <button class="primary" data-a="send" ${l.items.length ? "" : "disabled"}>${icon("send")} Pošalji listu</button>
-      <button class="ghost" data-a="clearDone" ${done ? "" : "disabled"}>Očisti kupljene${done ? ` (${done})` : ""}</button>
+      <button class="primary" data-a="send" ${l.items.length ? "" : "disabled"}>${icon("send")} ${T("Pošalji listu")}</button>
+      <button class="ghost" data-a="clearDone" ${done ? "" : "disabled"}>${T("Očisti kupljene")}${done ? ` (${done})` : ""}</button>
     </div>${this.flash ? `<div class="flash">${esc(this.flash)}</div>` : ""}`;
 
-    return header + (groups || "<p>Lista je prazna. Dodaj artikle ispod.</p>") + search + this.chipsHTML(l) + footer;
+    return header + (groups || `<p>${T("Lista je prazna. Dodaj artikle ispod.")}</p>`) + search + this.chipsHTML(l) + footer;
   }
 
   entryRow(e) {
     const name = this.itemById(e.item)?.name || "?";
     return `<div class="item ${e.done ? "done" : ""}">
-      <input type="checkbox" data-f="done" data-id="${e.id}" ${e.done ? "checked" : ""} aria-label="U košarici">
+      <input type="checkbox" data-f="done" data-id="${e.id}" ${e.done ? "checked" : ""} aria-label="${T("U košarici")}">
       <span>${esc(name)}</span>
-      <input type="number" min="0" step="any" data-f="qty" data-id="${e.id}" value="${e.qty}" aria-label="Količina">
-      <select data-f="unit" data-id="${e.id}" aria-label="Jedinica">${UNITS.map((u) =>
-        `<option ${u === e.unit ? "selected" : ""}>${u}</option>`).join("")}</select>
+      <input type="number" min="0" step="any" data-f="qty" data-id="${e.id}" value="${e.qty}" aria-label="${T("Količina")}">
+      <select data-f="unit" data-id="${e.id}" aria-label="${T("Jedinica")}">${UNITS.map((u) =>
+        `<option value="${u}" ${u === e.unit ? "selected" : ""}>${esc(T(u))}</option>`).join("")}</select>
     </div>`;
   }
 
@@ -757,11 +876,11 @@ class SpizaCard extends HTMLElement {
       const i = positions.findIndex((x) => x.e === e);
       const name = this.itemById(e.item)?.name || "?";
       return `<div class="item">
-        <input type="checkbox" data-sel="${e.id}" ${this.sel.has(e.id) ? "checked" : ""} aria-label="Odaberi">
+        <input type="checkbox" data-sel="${e.id}" ${this.sel.has(e.id) ? "checked" : ""} aria-label="${T("Odaberi")}">
         <span>${esc(name)}</span>
-        ${pathSort ? "" : `<button class="iconbtn ghost" data-a="entryUp" data-store="${store.id}" data-i="${i}" aria-label="Gore">${icon("chevron-up")}</button>
-        <button class="iconbtn ghost" data-a="entryDown" data-store="${store.id}" data-i="${i}" aria-label="Dolje">${icon("chevron-down")}</button>`}
-        <button class="iconbtn danger" data-a="remove" data-id="${e.id}" aria-label="Ukloni">${icon("close")}</button>
+        ${pathSort ? "" : `<button class="iconbtn ghost" data-a="entryUp" data-store="${store.id}" data-i="${i}" aria-label="${T("Gore")}">${icon("chevron-up")}</button>
+        <button class="iconbtn ghost" data-a="entryDown" data-store="${store.id}" data-i="${i}" aria-label="${T("Dolje")}">${icon("chevron-down")}</button>`}
+        <button class="iconbtn danger" data-a="remove" data-id="${e.id}" aria-label="${T("Ukloni")}">${icon("close")}</button>
       </div>`;
     }).join("");
   }
@@ -769,10 +888,10 @@ class SpizaCard extends HTMLElement {
   editBar(l, store) {
     const n = this.sel.size;
     const note = l.loc?.[store.id]
-      ? `<p class="meta">Redoslijed određuje putanja (odabrana lokacija).</p>` : "";
+      ? `<p class="meta">${T("Redoslijed određuje putanja (odabrana lokacija).")}</p>` : "";
     return `${note}<div class="row" style="margin:8px 0 0">
       <button class="ghost" data-a="copySel" ${n ? "" : "disabled"}>
-        Kopiraj označene${n ? ` (${n})` : ""} u drugu prodavaonicu…</button></div>`;
+        ${T("Kopiraj u drugu prodavaonicu…")}${n ? ` (${n})` : ""}</button></div>`;
   }
 
   chipsHTML(list) {
@@ -786,52 +905,53 @@ class SpizaCard extends HTMLElement {
         .map((x) => `<button data-a="add" data-id="${x.iid}" data-store="${store.id}"
           data-n="${esc(x.it.name.toLowerCase())}">+ ${esc(x.it.name)}</button>`).join("");
       return chips ? `<div class="group" style="--c:${store.color || "#888"}">
-          <h3>Dodaj iz: ${esc(store.name)}</h3></div><div class="chips">${chips}</div>` : "";
+          ${this.title("add:" + store.id, `${T("Dodaj iz")}: ${store.name}`, (chips.match(/<button/g) || []).length, true)}</div>
+        <div class="chips" ${this.closed.has("add:" + store.id) ? "data-shut hidden" : ""}>${chips}</div>` : "";
     }).join("");
     return sections;
   }
 
   articlesView() {
     const d = this.data;
-    if (!d.stores.length) {
+    if (!d.stores.length && !d.items.length) {
       return `<div class="empty">${icon("storefront")}
-        <div>Nema prodavaonica — dodaj ih u tabu „Prodavaonice“.</div>
-        <button class="primary" data-a="emptyStores">Dodaj prodavaonicu</button></div>`;
+        <div>${T("Nema prodavaonica — dodaj ih u tabu „Prodavaonice“.")}</div>
+        <button class="primary" data-a="emptyStores">${T("Dodaj prodavaonicu")}</button></div>`;
     }
     const storeId = d.stores.some((s) => s.id === this.draft.store)
-      ? this.draft.store : d.stores[0].id;
+      ? this.draft.store : d.stores[0]?.id;
     const opts = d.stores.map((s) =>
       `<option value="${s.id}" ${s.id === storeId ? "selected" : ""}>${esc(s.name)}</option>`).join("");
     const addRow = `<div class="row">
-      <input class="grow" data-d="art" data-enter="addArt" placeholder="Naziv artikla" value="${esc(this.draft.art)}">
-      <select data-d="store" aria-label="Prodavaonica">${opts}</select>
-      <button class="primary" data-a="addArt">Dodaj artikl</button></div>`;
+      <input class="grow" data-d="art" data-enter="addArt" placeholder="${T("Naziv artikla")}" value="${esc(this.draft.art)}">
+      <select data-d="store" aria-label="${T("Prodavaonica")}">${opts}</select>
+      <button class="primary" data-a="addArt">${T("Dodaj artikl")}</button></div>`;
 
     const itemRow = (it) => `<div class="item"><span>${esc(it.name)}</span>
-      ${it.usage ? `<span class="meta">${it.usage}×</span>` : ""}
-      <button class="iconbtn ghost" data-a="editItem" data-id="${it.id}" aria-label="Uredi">${icon("pencil")}</button>
-      <button class="iconbtn danger" data-a="delItem" data-id="${it.id}" aria-label="Obriši">${icon("delete")}</button></div>`;
+      ${d.stores.length && !d.stores.some((x) => x.items.includes(it.id)) ? `<button class="iconbtn ghost" data-a="assign" data-id="${it.id}" aria-label="${T("Dodijeli prodavaonicama")}">${icon("store-plus")}</button>` : ""}
+            <button class="iconbtn ghost" data-a="editItem" data-id="${it.id}" aria-label="${T("Uredi")}">${icon("pencil")}</button>
+      <button class="iconbtn danger" data-a="delItem" data-id="${it.id}" aria-label="${T("Obriši")}">${icon("delete")}</button></div>`;
 
     const groups = d.stores.map((store) => {
       const rows = store.items.map((iid) => this.itemById(iid)).filter(Boolean).sort(byName).map(itemRow).join("");
       return `<div class="group" style="--c:${store.color || "#888"}">${icon("storefront")}
-        <h3>${esc(store.name)}</h3></div>${rows || "<p>Još nema artikala.</p>"}`;
+        ${this.title("articles:" + store.id, store.name, store.items.length)}</div>${this.closed.has("articles:" + store.id) ? "" : rows || `<p>${T("Još nema artikala.")}</p>`}`;
     }).join("");
 
     const orphanIds = d.items.filter((it) => !d.stores.some((s) => s.items.includes(it.id)));
     const orphans = orphanIds.length ? `<div class="group" style="--c:var(--divider-color)">
-      ${icon("help-circle-outline")}<h3>Bez prodavaonice</h3></div>
+      ${icon("help-circle-outline")}<h3>${T("Bez prodavaonice")}</h3></div>
       ${orphanIds.sort(byName).map(itemRow).join("")}` : "";
 
-    return addRow + groups + orphans;
+    return (d.stores.length ? addRow : "") + groups + orphans;
   }
 
   storesView() {
     const d = this.data;
     const addRow = `<div class="row">
       <input class="grow" data-d="newStore" data-enter="addStore"
-        placeholder="Naziv prodavaonice (npr. Lidl)" value="${esc(this.draft.newStore || "")}">
-      <button class="primary" data-a="addStore">Dodaj prodavaonicu</button></div>`;
+        placeholder="${T("Naziv prodavaonice (npr. Lidl)")}" value="${esc(this.draft.newStore || "")}">
+      <button class="primary" data-a="addStore">${T("Dodaj prodavaonicu")}</button></div>`;
 
     const cards = d.stores.map((store) => {
       const locs = store.locations.map((loc) => {
@@ -839,29 +959,31 @@ class SpizaCard extends HTMLElement {
         return `<div class="item">
           ${icon("map-marker-outline")}
           <span>${esc(loc.name)}</span>
-          <span class="meta">putanja: ${loc.path.length}</span>
+          <span class="meta">${T("putanja")}: ${loc.path.length}</span>
           <button class="iconbtn ghost" data-a="pathToggle" data-id="${store.id}:${loc.id}"
-            aria-label="Putanja">${icon(open ? "check" : "map-marker-path")}</button>
-          <button class="iconbtn ghost" data-a="editLoc" data-id="${store.id}:${loc.id}" aria-label="Uredi">${icon("pencil")}</button>
-          <button class="iconbtn danger" data-a="delLoc" data-id="${store.id}:${loc.id}" aria-label="Obriši">${icon("delete")}</button>
+            aria-label="${T("Putanja")}">${icon(open ? "check" : "map-marker-path")}</button>
+          <button class="iconbtn ghost" data-a="editLoc" data-id="${store.id}:${loc.id}" aria-label="${T("Uredi")}">${icon("pencil")}</button>
+          <button class="iconbtn danger" data-a="delLoc" data-id="${store.id}:${loc.id}" aria-label="${T("Obriši")}">${icon("delete")}</button>
         </div>${open ? this.pathRows(store, loc) : ""}`;
       }).join("");
       return `<div class="store">
         <div class="group" style="--c:${store.color || "#888"}">${icon("storefront")}
-          <h3>${esc(store.name)}</h3>
-          <button class="iconbtn ghost" data-a="editStore" data-id="${store.id}" aria-label="Uredi">${icon("pencil")}</button>
-          <button class="iconbtn danger" data-a="delStore" data-id="${store.id}" aria-label="Obriši">${icon("delete")}</button>
+          ${this.title("stores:" + store.id, store.name, store.locations.length)}
+          <button class="iconbtn ghost" data-a="editStore" data-id="${store.id}" aria-label="${T("Uredi")}">${icon("pencil")}</button>
+          <button class="iconbtn danger" data-a="delStore" data-id="${store.id}" aria-label="${T("Obriši")}">${icon("delete")}</button>
         </div>
-        <p class="meta">${store.items.length} artikala · ${store.locations.length} lokacija</p>
+        <div ${this.closed.has("stores:" + store.id) ? "hidden" : ""}>
+        <p class="meta">${store.items.length} ${T("artikala")} · ${store.locations.length} ${T("lokacija")}</p>
         <div class="row" style="margin-bottom:4px">
           <input class="grow" data-d="loc_${store.id}" data-enter="addLoc" data-id="${store.id}"
-            placeholder="Naziv lokacije (npr. Širobuja)" value="${esc(this.draft["loc_" + store.id] || "")}">
-          <button data-a="addLoc" data-id="${store.id}">Dodaj lokaciju</button></div>
-        ${locs || "<p class='meta'>Lokacije definiraju putanju kretanja kroz trgovinu.</p>"}
+            placeholder="${T("Naziv lokacije (npr. Sirobuja)")}" value="${esc(this.draft["loc_" + store.id] || "")}">
+          <button data-a="addLoc" data-id="${store.id}">${T("Dodaj lokaciju")}</button></div>
+        ${locs || `<p class='meta'>${T("Lokacije definiraju putanju kretanja kroz trgovinu.")}</p>`}
+        </div>
       </div>`;
     }).join("");
 
-    return addRow + (cards || "<p>Dodaj prvu prodavaonicu — npr. Lidl, Interspar, Tommy…</p>");
+    return addRow + (cards || `<p>${T("Dodaj prvu prodavaonicu — npr. Lidl, Interspar, Tommy…")}</p>`);
   }
 
   pathRows(store, loc) {
@@ -869,9 +991,9 @@ class SpizaCard extends HTMLElement {
       const it = this.itemById(iid);
       if (!it) return "";
       return `<div class="item"><span class="meta">${i + 1}.</span><span>${esc(it.name)}</span>
-        <button class="iconbtn ghost" data-a="pathUp" data-id="${store.id}:${loc.id}:${i}" aria-label="Gore">${icon("chevron-up")}</button>
-        <button class="iconbtn ghost" data-a="pathDown" data-id="${store.id}:${loc.id}:${i}" aria-label="Dolje">${icon("chevron-down")}</button>
-        <button class="iconbtn danger" data-a="pathDel" data-id="${store.id}:${loc.id}:${i}" aria-label="Izbaci iz putanje">${icon("close")}</button>
+        <button class="iconbtn ghost" data-a="pathUp" data-id="${store.id}:${loc.id}:${i}" aria-label="${T("Gore")}">${icon("chevron-up")}</button>
+        <button class="iconbtn ghost" data-a="pathDown" data-id="${store.id}:${loc.id}:${i}" aria-label="${T("Dolje")}">${icon("chevron-down")}</button>
+        <button class="iconbtn danger" data-a="pathDel" data-id="${store.id}:${loc.id}:${i}" aria-label="${T("Izbaci iz putanje")}">${icon("close")}</button>
       </div>`;
     }).join("");
     const unplaced = store.items
@@ -879,9 +1001,9 @@ class SpizaCard extends HTMLElement {
       .map((iid) => this.itemById(iid)).filter(Boolean);
     const chips = unplaced.map((it) =>
       `<button data-a="pathAdd" data-id="${store.id}:${loc.id}:${it.id}">+ ${esc(it.name)}</button>`).join("");
-    return `${rows || "<p class='meta'>Putanja je prazna.</p>"}
+    return `${rows || `<p class='meta'>${T("Putanja je prazna.")}</p>`}
       ${unplaced.length ? `<div class="chips">${chips}</div>` : ""}
-      <p class="meta">Redoslijed = kretanje od ulaza do blagajne. Klik na „+“ dodaje artikl na kraj putanje.</p>`;
+      <p class="meta">${T("Redoslijed = kretanje od ulaza do blagajne. Klik na „+“ dodaje artikl na kraj putanje.")}</p>`;
   }
 
   modalHTML() {
@@ -889,102 +1011,105 @@ class SpizaCard extends HTMLElement {
     if (!m) return "";
     const overlay = (html) => `<div class="overlay"><div class="modal">${html}</div></div>`;
     const actions = (ok, okCls = "primary", okLabel) =>
-      `<div class="actions"><button data-a="close">Odustani</button>
+      `<div class="actions"><button data-a="close">${T("Odustani")}</button>
        <button class="${okCls}" data-a="${ok}">${okLabel}</button></div>`;
 
     if (m.type === "confirm") {
       return overlay(`<h2>${esc(m.title)}</h2><p>${esc(m.text)}</p>
-        <div class="actions"><button data-a="close">Odustani</button>
-        <button class="delbtn" data-a="confirm">${esc(m.ok || "Potvrdi")}</button></div>`);
+        <div class="actions"><button data-a="close">${T("Odustani")}</button>
+        <button class="delbtn" data-a="confirm">${esc(m.ok || T("Potvrdi"))}</button></div>`);
+    }
+    if (m.type === "assign") {
+      return overlay(`<h2>${T("Dodijeli prodavaonicama")}</h2>
+        ${this.data.stores.map((x) => `<label><input type="checkbox" data-assign="${x.id}" ${m.sel.has(x.id) ? "checked" : ""}><span>${esc(x.name)}</span></label>`).join("")}
+        ${actions("saveAssign", "primary", T("Spremi"))}`);
     }
     if (m.type === "newList") {
-      return overlay(`<h2>Nova lista</h2>
+      return overlay(`<h2>${T("Nova lista")}</h2>
         <input class="grow" data-m="name" data-enter="createList" style="width:100%"
-          placeholder="Naziv liste (npr. Kupi sutra)" value="${esc(m.name || "")}">
+          placeholder="${T("Naziv liste (npr. Kupi sutra)")}" value="${esc(m.name || "")}">
         <label><input type="checkbox" data-m="stamp" ${m.stamp ? "checked" : ""}>
-          <span>Dodaj datum i vrijeme</span></label>
-        ${actions("createList", "primary", "Stvori")}`);
+          <span>${T("Dodaj datum i vrijeme")}</span></label>
+        ${actions("createList", "primary", T("Stvori"))}`);
     }
     if (m.type === "editItem" || m.type === "editStore" || m.type === "editLoc") {
-      const titles = { editItem: "Uredi artikl", editStore: "Uredi prodavaonicu", editLoc: "Uredi lokaciju" };
+      const titles = { editItem: T("Uredi artikl"), editStore: T("Uredi prodavaonicu"), editLoc: T("Uredi lokaciju") };
       const save = { editItem: "saveItem", editStore: "saveStore", editLoc: "saveLoc" }[m.type];
       return overlay(`<h2>${titles[m.type]}</h2>
         <input class="grow" data-m="name" data-enter="${save}" style="width:100%"
-          placeholder="Naziv" value="${esc(m.name || "")}">
-        ${actions(save, "primary", "Spremi")}`);
+          placeholder="${T("Naziv")}" value="${esc(m.name || "")}">
+        ${actions(save, "primary", T("Spremi"))}`);
     }
     if (m.type === "manage") {
       const rows = this.data.lists.map((li) => {
         if (m.renameId === li.id) {
           return `<div class="item">
-            <input class="grow" data-m="renameVal" data-enter="saveRename" value="${esc(m.renameVal || "")}" aria-label="Novi naziv">
-            <button class="iconbtn ghost" data-a="saveRename" data-id="${li.id}" aria-label="Spremi">${icon("check")}</button>
-            <button class="iconbtn danger" data-a="cancelRename" aria-label="Odustani">${icon("close")}</button></div>`;
+            <input class="grow" data-m="renameVal" data-enter="saveRename" value="${esc(m.renameVal || "")}" aria-label="${T("Novi naziv")}">
+            <button class="iconbtn ghost" data-a="saveRename" data-id="${li.id}" aria-label="${T("Spremi")}">${icon("check")}</button>
+            <button class="iconbtn danger" data-a="cancelRename" aria-label="${T("Odustani")}">${icon("close")}</button></div>`;
         }
-        return `<div class="item"><span>${esc(li.name)}${li.id === this.list?.id ? " · aktivna" : ""}</span>
-          <button class="iconbtn ghost" data-a="renameList" data-id="${li.id}" aria-label="Preimenuj">${icon("pencil")}</button>
-          <button class="iconbtn danger" data-a="delList" data-id="${li.id}" aria-label="Obriši">${icon("delete")}</button></div>`;
+        return `<div class="item"><span>${esc(li.name)}${li.id === this.list?.id ? ` · ${T("aktivna")}` : ""}</span>
+          <button class="iconbtn ghost" data-a="renameList" data-id="${li.id}" aria-label="${T("Preimenuj")}">${icon("pencil")}</button>
+          <button class="iconbtn danger" data-a="delList" data-id="${li.id}" aria-label="${T("Obriši")}">${icon("delete")}</button></div>`;
       }).join("");
-      return overlay(`<h2>Uredi liste</h2>${rows || "<p>Nema lista.</p>"}
-        <div class="actions"><button class="primary" data-a="newList">Nova lista</button>
-        <button data-a="close">Zatvori</button></div>`);
+      return overlay(`<h2>${T("Uredi liste")}</h2>${rows || `<p>${T("Nema lista.")}</p>`}
+        <div class="actions"><button class="primary" data-a="newList">${T("Nova lista")}</button>
+        <button data-a="close">${T("Zatvori")}</button></div>`);
     }
     if (m.type === "copy") {
       const others = this.data.stores.filter((s) => s.id !== m.fromStore);
       if (!others.length) {
-        return overlay(`<h2>Kopiraj označene</h2>
-          <p>Nema druge prodavaonice — dodaš je u tabu „Prodavaonice“.</p>
-          <div class="actions"><button data-a="close">Zatvori</button></div>`);
+        return overlay(`<h2>${T("Kopiraj označene")}</h2>
+          <p>${T("Nema druge prodavaonice — dodaš je u tabu „Prodavaonice“.")}</p>
+          <div class="actions"><button data-a="close">${T("Zatvori")}</button></div>`);
       }
       const opts = others.map((s) =>
         `<option value="${s.id}" ${s.id === m.target ? "selected" : ""}>${esc(s.name)}</option>`).join("");
-      return overlay(`<h2>Kopiraj označene artikle</h2>
-        <div class="lbl">U prodavaonicu</div>
+      return overlay(`<h2>${T("Kopiraj označene artikle")}</h2>
+        <div class="lbl">${T("U prodavaonicu")}</div>
         <select class="grow" data-m="target" style="width:100%">${opts}</select>
-        ${actions("copyTo", "primary", "Kopiraj")}`);
+        ${actions("copyTo", "primary", T("Kopiraj"))}`);
     }
     if (m.type === "send") {
       const users = this.users || [];
       const hidden = new Set(this.data.hidden || []);
-      const shown = m.people ? users : users.filter((u) => !hidden.has(u.id));
-      const userRows = !this.users ? "<p class='meta'>Dohvaćam osobe…</p>"
-        : shown.map((u) => m.people
-          ? `<label><input type="checkbox" data-show="${u.id}" ${hidden.has(u.id) ? "" : "checked"}>
-              <span>${esc(u.name)}</span></label>`
-          : `<label><input type="checkbox" data-user="${u.id}" ${(m.sel || new Set()).has(u.id) ? "checked" : ""}>
-              <span>${esc(u.name)}${u.phone ? "" : " (nema mobitel)"}</span></label>`).join("")
-          || "<p class='meta'>Nema osoba za prikaz.</p>";
+      const shown = users.filter((u) => !hidden.has(u.id));
+      const userRows = !this.users ? `<p class='meta'>${T("Dohvaćam osobe…")}</p>`
+        : shown.map((u) => `<label><input type="checkbox" data-user="${u.id}" ${(m.sel || new Set()).has(u.id) ? "checked" : ""}>
+              <span>${esc(u.name)}${u.phone ? "" : ` (${T("nema mobitel")})`}</span></label>`).join("")
+          || `<p class='meta'>${T("Nema osoba za prikaz.")}</p>`;
       const { title, message } = this.composeMessage(this.list, m.onlyOpen);
       const emailOk = !!this.emailAvailable;
       return overlay(`<h2>${esc(title)}</h2>
-         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-          <div class="lbl">${m.people ? "Označi koje se osobe prikazuju" : "Primaoci"}</div>
-          <button class="ghost" data-a="people">${m.people ? "Gotovo" : "Odaberi moguće primaoce"}</button>
-        </div>${userRows}
-        <div class="lbl">Način slanja</div>
+        <div class="lbl">${T("Primaoci")}</div>${userRows}
+        <div class="lbl">${T("Način slanja")}</div>
         <label><input type="checkbox" data-m="notify" ${m.notify ? "checked" : ""}>
-          <span>Obavijest (mob. aplikacija + HA)</span></label>
+          <span>${T("Obavijest (mob. aplikacija + HA)")}</span></label>
         <label><input type="checkbox" data-m="email" ${m.email ? "checked" : ""} ${emailOk ? "" : "disabled"}>
-          <span>E-pošta${emailOk ? "" : " (smtp nije konfiguriran)"}</span></label>
+          <span>${T("E-pošta")}${emailOk ? "" : ` (${T("smtp nije konfiguriran")})`}</span></label>
         <label><input type="checkbox" data-m="onlyOpen" ${m.onlyOpen ? "checked" : ""}>
-          <span>Samo nekupljeno</span></label>
-        <div class="lbl">Pregled poruke</div>
+          <span>${T("Samo nekupljeno")}</span></label>
+        <div class="lbl">${T("Pregled poruke")}</div>
         <div class="preview">${esc(message)}</div>
-        <div class="actions"><button data-a="close">Odustani</button>
-        <button class="primary" data-a="sendGo" ${m.sending ? "disabled" : ""}>${m.sending ? "Šaljem…" : "Pošalji"}</button></div>`);
+        <div class="actions"><button data-a="close">${T("Odustani")}</button>
+        <button class="primary" data-a="sendGo" ${m.sending ? "disabled" : ""}>${m.sending ? T("Šaljem…") : T("Pošalji")}</button></div>`);
     }
     return "";
   }
 
   render() {
     if (!this.data) return;
+    const code = localStorage.getItem("spiza-lang");
+    LANG = code === "en" ? EN : Object.fromEntries(Object.entries(this.data.langs?.[code] || {})
+      .map(([k, v]) => [k, v.replace(/[<>]/g, "").replace(/"/g, "”")]));  // bez HTML-a iz uvezene datoteke
     const focus = this.shadowRoot.activeElement?.dataset.d;
     const tab = (id, label) =>
       `<button data-a="tab" data-id="${id}" class="${this.tab === id ? "on" : ""}">${label}</button>`;
     const view = this.tab === "lists" ? this.listsView()
-      : this.tab === "articles" ? this.articlesView() : this.storesView();
+      : this.tab === "articles" ? this.articlesView()
+      : this.tab === "settings" ? this.settingsView() : this.storesView();
     this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>
-      <div class="row tabs">${tab("lists", "Liste za kupnju")}${tab("articles", "Svi artikli")}${tab("stores", "Prodavaonice")}</div>
+      <div class="row tabs">${tab("lists", T("Liste za kupnju"))}${tab("articles", T("Svi artikli"))}${tab("stores", T("Prodavaonice"))}${tab("settings", T("Postavke"))}</div>
       ${view}</ha-card>${this.modalHTML()}`;
     if (focus) this.shadowRoot.querySelector(`[data-d="${focus}"]`)?.focus();
     if (this._focusModal) {

@@ -100,14 +100,14 @@ def _login_and_send(client, smtp_cfg: dict, mail: EmailMessage) -> None:
     client.send_message(mail)
 
 
-def _html_body(title: str, message: str, colors: dict) -> str:
+def _html_body(title: str, message: str, colors: dict, sent: str = "Poslano") -> str:
     """Od teksta liste radi HTML s tablicom po prodavaonici."""
     blocks = []  # [zaglavlje, redci]
     for line in message.split("\n"):
         if not line.startswith("  "):
             blocks.append([line, []])
         elif blocks:
-            done, qty, name = re.match(r"  (✓ )?(?:([\d.e+]+ \w+) )?(.*)", line).groups()
+            done, qty, name = re.match(r"  (✓ )?(?:([\d.e+]+ \S+) )?(.*)", line).groups()
             blocks[-1][1].append(
                 f'<tr><td style="padding:8px 4px;width:24px;font-size:20px">{"☑" if done else "☐"}</td>'
                 f'<td style="padding:8px 4px">{escape(name)}</td>'
@@ -117,7 +117,7 @@ def _html_body(title: str, message: str, colors: dict) -> str:
     parts = []
     for head, rows in blocks:
         if rows:
-            color = colors.get(head.split(" — lokacija ")[0]) or "#03a9f4"
+            color = next((c for n, c in colors.items() if c and (head == n or head.startswith(f"{n} — "))), "#03a9f4")
             parts.append(
                 f'<h3 style="margin:20px 0 4px;padding-left:10px;border-left:6px solid {escape(color)}">{escape(head)}</h3>'
                 f'<table style="width:100%;border-collapse:collapse">{"".join(rows)}</table>'
@@ -127,7 +127,7 @@ def _html_body(title: str, message: str, colors: dict) -> str:
     return (
         '<html><body style="font-family:Arial,sans-serif;color:#212121;background:#ffffff">'
         f'<div style="max-width:480px;margin:0 auto;padding:12px"><h2 style="margin:0">{escape(title)}</h2>'
-        f'<div style="color:#727272;font-size:13px">Poslano {when}</div>{"".join(parts)}</div></body></html>'
+        f'<div style="color:#727272;font-size:13px">{escape(sent)} {when}</div>{"".join(parts)}</div></body></html>'
     )
 
 
@@ -254,11 +254,27 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
     @websocket_api.websocket_command(
         {
+            vol.Required("type"): "spiza/set_lang",
+            vol.Required("name"): str,
+            vol.Required("strings"): {str: str},
+        }
+    )
+    @websocket_api.async_response
+    async def ws_set_lang(hass, connection, msg):
+        data["langs"] = {**data.get("langs", {}), msg["name"]: msg["strings"]}
+        for send in list(listeners):
+            send()
+        await store.async_save(data)
+        connection.send_result(msg["id"])
+
+    @websocket_api.websocket_command(
+        {
             vol.Required("type"): "spiza/send",
             vol.Required("title"): str,
             vol.Required("message"): str,
             vol.Required("recipients"): [str],
             vol.Optional("channels", default={}): {str: bool},
+            vol.Optional("sent_label"): str,
         }
     )
     @websocket_api.async_response
@@ -324,7 +340,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
                     colors = {s["name"]: s.get("color") for s in data["stores"]}
                     await _async_send_email(
                         hass, smtp, address, title, message,
-                        _html_body(title, message, colors),
+                        _html_body(title, message, colors, msg.get("sent_label", "Poslano")),
                     )
                     result["email"] += 1
                 except Exception as err:  # pylint: disable=broad-except
@@ -337,6 +353,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     websocket_api.async_register_command(hass, ws_users)
     websocket_api.async_register_command(hass, ws_set_hidden)
     websocket_api.async_register_command(hass, ws_send)
+    websocket_api.async_register_command(hass, ws_set_lang)
 
     integration = await async_get_integration(hass, DOMAIN)
     await _async_setup_card(hass, integration.version)

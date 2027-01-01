@@ -63,9 +63,9 @@ pronađen, može se zadati ručno unutar `spiza:`:
       - mobile_app_ime_mobitela
 ```
 
-## Izdavanje verzija
+<!-- ## Izdavanje verzija
 
-1. Ručno povećaj `version` u `custom_components/spiza/manifest.json`.
-2. Na GitHubu objavi Release s istim brojem (npr. `v2.0.0`).
+<!-- 1. Ručno povećaj `version` u `custom_components/spiza/manifest.json`.
+<!-- 2. Na GitHubu objavi Release s istim brojem (npr. `v2.0.0`).
 
-HA tada nudi ažuriranje; nakon instalacije ponovno ga pokreni.
+<!-- HA tada nudi ažuriranje; nakon instalacije ponovno ga pokreni.
